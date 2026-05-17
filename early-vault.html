@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Early Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: #e5e3de;
+    --text: #1a1a18;
+    --muted: #8a8880;
+    --accent: #1a5cff;
+    --accent-bg: #eef2ff;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    padding: 0 24px;
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-size: 15px; font-weight: 600; letter-spacing: -0.3px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .nav-links { display: flex; gap: 24px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 13px; font-weight: 500; transition: color 0.15s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); }
+  .nav-right { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    font-family: var(--sans); font-size: 13px; font-weight: 500;
+    padding: 7px 14px; border-radius: 6px;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-ghost { background: none; border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { background: var(--bg); }
+  .btn-solid { background: var(--text); color: var(--bg); }
+  .btn-solid:hover { opacity: 0.85; }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.4px; margin-bottom: 3px; }
+  .page-header p { color: var(--muted); font-size: 13px; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; margin-bottom: 24px;
+  }
+  .stat { background: var(--surface); padding: 18px 20px; }
+  .stat-val {
+    font-size: 19px; font-weight: 600; letter-spacing: -0.5px;
+    font-family: var(--mono); margin-bottom: 2px;
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+  .stat-val.blue { color: var(--accent); }
+  .stat-val.green { color: var(--green); }
+
+  .grid { display: grid; grid-template-columns: 1fr 308px; gap: 16px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .card-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 13px; font-weight: 600; }
+
+  .tabs {
+    display: flex; border-bottom: 1px solid var(--border); padding: 0 18px;
+  }
+  .tab {
+    font-size: 12px; font-weight: 500;
+    padding: 9px 10px; background: none; border: none;
+    color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: all 0.15s;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab:hover { color: var(--text); }
+
+  .proj-row {
+    display: grid; grid-template-columns: 34px 1fr auto;
+    gap: 12px; align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .proj-row:last-child { border-bottom: none; }
+  .proj-row:hover { background: var(--bg); }
+
+  .proj-icon {
+    width: 34px; height: 34px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; background: var(--bg);
+    border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .proj-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .proj-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .tag { font-size: 11px; font-family: var(--mono); padding: 2px 6px; border-radius: 4px; }
+  .tag-v { background: var(--green-bg); color: var(--green); }
+  .tag-p { background: var(--amber-bg); color: var(--amber); }
+  .tag-c { background: var(--accent-bg); color: var(--accent); }
+
+  .proj-apy { text-align: right; }
+  .proj-apy .val { font-size: 14px; font-weight: 600; font-family: var(--mono); }
+  .proj-apy .lbl { font-size: 11px; color: var(--muted); }
+  .green-text { color: var(--green); }
+  .amber-text { color: var(--amber); }
+
+  .activity-row {
+    display: flex; gap: 12px; align-items: center;
+    padding: 11px 18px; border-bottom: 1px solid var(--border);
+  }
+  .activity-row:last-child { border-bottom: none; }
+  .act-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--bg); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; flex-shrink: 0;
+  }
+  .act-name { font-size: 13px; font-weight: 500; }
+  .act-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .act-amount { margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 500; text-align: right; }
+  .act-amount .sub { font-size: 11px; color: var(--muted); }
+
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green); display: inline-block; margin-right: 4px;
+    animation: blink 2s ease infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* Pool */
+  .pool-header { padding: 18px; border-bottom: 1px solid var(--border); }
+  .pool-pair { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .token-icons { display: flex; }
+  .token-icon {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; border: 2px solid var(--surface);
+  }
+  .token-icon:not(:first-child) { margin-left: -7px; }
+  .token-icon.diem { background: #dbeafe; }
+  .token-icon.weth { background: #ede9fe; }
+  .pair-name { font-size: 14px; font-weight: 600; }
+  .pair-fee {
+    font-size: 11px; font-family: var(--mono);
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 2px 6px; border-radius: 4px; color: var(--muted);
+  }
+  .pool-apy { font-size: 26px; font-weight: 600; font-family: var(--mono); color: var(--green); margin-bottom: 1px; letter-spacing: -1px; }
+  .pool-apy-lbl { font-size: 11px; color: var(--muted); }
+
+  .comp-wrap { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .comp-labels { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--mono); margin-bottom: 6px; }
+  .comp-bar { height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .comp-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+
+  .pool-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 18px; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .pool-row:last-child { border-bottom: none; }
+  .pool-row-lbl { color: var(--muted); }
+  .pool-row-val { font-family: var(--mono); font-weight: 500; }
+
+  .form-section { padding: 18px; }
+  .form-label { font-size: 11px; font-family: var(--mono); color: var(--muted); margin-bottom: 5px; display: block; }
+  .input-row {
+    display: flex; border: 1px solid var(--border); border-radius: 7px;
+    overflow: hidden; margin-bottom: 10px; transition: border-color 0.15s;
+  }
+  .input-row:focus-within { border-color: var(--accent); }
+  .input-row input {
+    flex: 1; padding: 9px 12px;
+    font-family: var(--mono); font-size: 13px;
+    background: none; border: none; outline: none; color: var(--text);
+  }
+  .input-token {
+    padding: 9px 12px; font-size: 12px; font-family: var(--mono); font-weight: 500;
+    color: var(--muted); border-left: 1px solid var(--border); background: var(--bg);
+  }
+
+  .estimate-box {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 7px; padding: 11px; margin-bottom: 12px;
+  }
+  .est-row { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; }
+  .est-lbl { color: var(--muted); }
+  .est-val { font-family: var(--mono); font-weight: 500; }
+
+  .btn-full {
+    width: 100%; padding: 10px; font-size: 13px; font-weight: 600;
+    border-radius: 7px; cursor: pointer; border: none;
+    transition: all 0.15s; font-family: var(--sans);
+  }
+  .btn-primary-full { background: var(--text); color: var(--surface); margin-bottom: 7px; }
+  .btn-primary-full:hover { opacity: 0.85; }
+  .btn-secondary-full { background: none; border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary-full:hover { background: var(--bg); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 24px;
+    max-width: 1100px; margin: 40px auto 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); font-family: var(--mono);
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+  .footer-links { display: flex; gap: 20px; }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Early Vault
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Dashboard</a></li>
+      <li><a href="#">Projects</a></li>
+      <li><a href="#">Liquidity</a></li>
+      <li><a href="#">Analytics</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="btn btn-ghost">0x4f…3a9e</button>
+      <button class="btn btn-solid" id="connectBtn">Connect</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Verified projects acquired and added to the DIEM/WETH liquidity pool.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-val blue">$48.2M</div>
+      <div class="stat-lbl">Total Value Locked</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">127</div>
+      <div class="stat-lbl">Projects Acquired</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val green">34.6%</div>
+      <div class="stat-lbl">Pool APY (DIEM/WETH)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">98.4%</div>
+      <div class="stat-lbl">Verification Rate</div>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Curated Projects</span>
+          <button class="btn btn-ghost" style="font-size:12px;padding:5px 10px;">View all</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active">All</button>
+          <button class="tab">Verified</button>
+          <button class="tab">Pending</button>
+          <button class="tab">In Pool</button>
+        </div>
+        <div>
+          <div class="proj-row">
+            <div class="proj-icon">🌊</div>
+            <div>
+              <div class="proj-name">OceanFi Protocol</div>
+              <div class="proj-tags"><span class="tag tag-v">verified</span><span class="tag tag-c">defi</span></div>
+            </div>
+            <div class="proj-apy"><div class="val green-text">41.2%</div><div class="lbl">APY</div></div>
+          </div>
+          <div class="proj-row">
+            <div class="proj-icon">⚡</div>
+            <div>
+              <div class="proj-name">NovaDEX</div>
+              <div class="proj-tags"><span class="tag tag-v">verified</span><span class="tag tag-c">amm</span></div>
+            </div>
+            <div class="proj-apy"><div class="val green-text">29.8%</div><div class="lbl">APY</div></div>
+          </div>
+          <div class="proj-row">
+            <div class="proj-icon">🔬</div>
+            <div>
+              <div class="proj-name">AlphaStake</div>
+              <div class="proj-tags"><span class="tag tag-p">pending</span><span class="tag tag-c">staking</span></div>
+            </div>
+            <div class="proj-apy"><div class="val amber-text">~52%</div><div class="lbl">est. APY</div></div>
+          </div>
+          <div class="proj-row">
+            <div class="proj-icon">🌿</div>
+            <div>
+              <div class="proj-name">GreenYield</div>
+              <div class="proj-tags"><span class="tag tag-v">verified</span><span class="tag tag-c">yield</span></div>
+            </div>
+            <div class="proj-apy"><div class="val green-text">18.3%</div><div class="lbl">APY</div></div>
+          </div>
+          <div class="proj-row">
+            <div class="proj-icon">🔥</div>
+            <div>
+              <div class="proj-name">FusionLayer</div>
+              <div class="proj-tags"><span class="tag tag-p">pending</span><span class="tag tag-c">l2</span></div>
+            </div>
+            <div class="proj-apy"><div class="val amber-text">~67%</div><div class="lbl">est. APY</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Recent Activity</span>
+          <span style="font-size:12px;color:var(--muted);font-family:var(--mono);"><span class="live-dot"></span>live</span>
+        </div>
+        <div>
+          <div class="activity-row">
+            <div class="act-icon">💧</div>
+            <div><div class="act-name">Liquidity Added</div><div class="act-sub">0x9f…12cd · 3 min ago</div></div>
+            <div class="act-amount"><div style="color:var(--green);">+$12,400</div><div class="sub">DIEM/WETH</div></div>
+          </div>
+          <div class="activity-row">
+            <div class="act-icon">🔒</div>
+            <div><div class="act-name">Project Acquired</div><div class="act-sub">OceanFi Protocol · 2d ago</div></div>
+            <div class="act-amount"><div>$340K</div><div class="sub">purchase</div></div>
+          </div>
+          <div class="activity-row">
+            <div class="act-icon">✅</div>
+            <div><div class="act-name">Verification Passed</div><div class="act-sub">NovaDEX · 5d ago</div></div>
+            <div class="act-amount"><div style="color:var(--accent);">96/100</div><div class="sub">score</div></div>
+          </div>
+          <div class="activity-row">
+            <div class="act-icon">📊</div>
+            <div><div class="act-name">Pool Rebalanced</div><div class="act-sub">DIEM/WETH · 1w ago</div></div>
+            <div class="act-amount"><div>Auto</div><div class="sub">0.3% fee</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <div class="card">
+        <div class="pool-header">
+          <div class="pool-pair">
+            <div class="token-icons">
+              <div class="token-icon diem">💎</div>
+              <div class="token-icon weth">Ξ</div>
+            </div>
+            <span class="pair-name">DIEM / WETH</span>
+            <span class="pair-fee">0.3%</span>
+          </div>
+          <div class="pool-apy">34.6%</div>
+          <div class="pool-apy-lbl">APY (7d avg)</div>
+        </div>
+        <div class="comp-wrap">
+          <div class="comp-labels">
+            <span style="color:var(--accent);">DIEM 58%</span>
+            <span style="color:var(--muted);">WETH 42%</span>
+          </div>
+          <div class="comp-bar"><div class="comp-fill" style="width:58%;"></div></div>
+        </div>
+        <div class="pool-row"><span class="pool-row-lbl">TVL</span><span class="pool-row-val">$48,248,331</span></div>
+        <div class="pool-row"><span class="pool-row-lbl">Volume 24h</span><span class="pool-row-val">$2.1M</span></div>
+        <div class="pool-row"><span class="pool-row-lbl">Fees 24h</span><span class="pool-row-val">$6,300</span></div>
+        <div class="pool-row"><span class="pool-row-lbl">DIEM Price</span><span class="pool-row-val">$0.4812</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">Add Liquidity</span></div>
+        <div class="form-section">
+          <label class="form-label">DIEM amount</label>
+          <div class="input-row">
+            <input type="text" value="1,250.00" placeholder="0.00">
+            <div class="input-token">DIEM</div>
+          </div>
+          <label class="form-label">WETH amount (auto)</label>
+          <div class="input-row">
+            <input type="text" value="0.312" placeholder="0.00">
+            <div class="input-token">WETH</div>
+          </div>
+          <div class="estimate-box">
+            <div class="est-row"><span class="est-lbl">Pool share</span><span class="est-val">0.0026%</span></div>
+            <div class="est-row"><span class="est-lbl">Est. daily yield</span><span class="est-val" style="color:var(--green);">+$1.84</span></div>
+            <div class="est-row"><span class="est-lbl">Gas estimate</span><span class="est-val">~$4.20</span></div>
+          </div>
+          <button class="btn-full btn-primary-full">Add to Pool</button>
+          <button class="btn-full btn-secondary-full">Preview Transaction</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <span>Early Vault · v2.4.1</span>
+    <div class="footer-links">
+      <a href="#">Docs</a>
+      <a href="#">GitHub</a>
+      <a href="#">Audit</a>
+      <a href="#">Discord</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      t.closest('.tabs').querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+  document.getElementById('connectBtn').addEventListener('click', function() {
+    this.textContent = 'Connected';
+    this.style.background = 'var(--green)';
+  });
+</script>
+</body>
+</html>
